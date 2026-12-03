@@ -43,6 +43,8 @@ One command, on macOS, Debian, Ubuntu and Alpine:
 curl -fsSL https://github.com/gak4u/tui-desk/releases/latest/download/install.sh | sh
 ```
 
+(Alpine has no curl at first: `wget -qO- https://github.com/gak4u/tui-desk/releases/latest/download/install.sh | sh`.)
+
 It installs desk and the apps its Start menu opens, using Homebrew, apt or apk. On Linux it
 also sets up a `desk` account whose SSH login opens the desktop, and asks for your password
 (sudo or doas) for those steps. Then run `desk` in your terminal, or `ssh desk@that-machine`
