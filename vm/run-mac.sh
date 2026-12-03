@@ -30,7 +30,7 @@ start() {
     -bios "$(brew --prefix qemu)/share/qemu/edk2-aarch64-code.fd" \
     -drive if=virtio,format=qcow2,file="$vm/disk.qcow2" \
     -drive if=virtio,format=raw,readonly=on,file="$vm/seed.iso" \
-    -netdev user,id=net0,hostfwd=tcp:127.0.0.1:$port-:22 -device virtio-net-pci,netdev=net0 \
+    -netdev user,id=net0,hostfwd=tcp:127.0.0.1:"$port"-:22 -device virtio-net-pci,netdev=net0 \
     -device virtio-rng-pci \
     -device virtio-balloon-pci,free-page-reporting=on \
     -display none -serial file:"$vm/console.log" \

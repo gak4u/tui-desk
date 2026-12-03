@@ -272,6 +272,7 @@ EOF
 }
 
 install_linux() {
+  # shellcheck source=/dev/null
   [ -r /etc/os-release ] && . /etc/os-release
   case " ${ID:-} ${ID_LIKE:-} " in
     *" alpine "*) distro=alpine ;;
