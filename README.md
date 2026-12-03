@@ -5,7 +5,7 @@ wallpapers, in any modern terminal (it works best in [Ghostty](https://ghostty.o
 over SSH or run it locally, on Linux and macOS.
 Your apps keep running when you disconnect; log in again and they are where you left them.
 
-![tui-desk: Files, System Monitor and a terminal on the Aurora wallpaper](docs/screenshots/desktop.png)
+![tui-desk demo: search the Start menu, open apps, arrange windows, change the theme and wallpaper](docs/demo.gif)
 
 The program is called `desk`. It is one binary (static on Linux) that runs ordinary terminal
 apps, each in its own window.
@@ -173,6 +173,8 @@ Start ▸ Shut down desktop, then `desk`. A desktop with nothing open restarts b
 apps open keeps them and shows a reminder.
 
 ## Using it
+
+![tui-desk: Files, System Monitor and a terminal on the Aurora wallpaper](docs/screenshots/desktop.png)
 
 - **Start menu**: click Start (bottom left) or press Ctrl+Space, and type to search. Tab
   completes the top match, Enter opens the selection, and a line with arguments
