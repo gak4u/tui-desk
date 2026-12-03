@@ -1,0 +1,8 @@
+# Start menu: one app per line, "Name|command|icon" (icon optional; an empty command opens a shell).
+# Installed as /etc/desk/apps. A user's ~/.config/desk/apps replaces this list for that user.
+Files|yazi
+Web Browser|/usr/local/bin/desk-web
+Terminal|
+Text Editor|micro
+System Monitor|btop
+Commander|mc
