@@ -17,7 +17,8 @@ vm=${TUI_DESK_DIR:-$HOME/VMs/tui-desk}
 img=alpine-3.24.4-aarch64-cloudinit-r0
 url=https://dl-cdn.alpinelinux.org/alpine/v3.24/releases/cloud
 port=${TUI_DESK_PORT:-2222}
-ssh_opts="-p $port -o HostKeyAlias=tui-desk-vm -o StrictHostKeyChecking=accept-new -o BatchMode=yes -o ConnectTimeout=5"
+# The VM's host key lives in its own known_hosts, so a recreated VM (a new key) is not refused.
+ssh_opts="-p $port -o UserKnownHostsFile=$vm/known_hosts -o StrictHostKeyChecking=accept-new -o BatchMode=yes -o ConnectTimeout=5"
 ssh_admin="ssh $ssh_opts admin@127.0.0.1"
 
 running() { [ -f "$vm/qemu.pid" ] && kill -0 "$(cat "$vm/qemu.pid")" 2>/dev/null; }
@@ -102,14 +103,18 @@ EOF
     wait_ssh
     printf "waiting for cloud-init"
     until $ssh_admin 'cloud-init status 2>/dev/null' 2>/dev/null | grep -qE "done|error"; do printf "."; sleep 5; done; echo
-    # Install desk from this checkout: a local build if there is one, else the latest release.
-    $ssh_admin 'rm -rf /tmp/tui-desk && mkdir -p /tmp/tui-desk/dist'
-    scp -q -P "$port" -o HostKeyAlias=tui-desk-vm -o BatchMode=yes -r "$root/install" admin@127.0.0.1:/tmp/tui-desk/
+    # Install desk with install.sh from this checkout: with a local build if there is one,
+    # else from the latest release. It runs as admin and uses doas for the system parts.
+    $ssh_admin 'rm -rf /tmp/tui-desk && mkdir -p /tmp/tui-desk'
+    scp -q -P "$port" -o UserKnownHostsFile="$vm/known_hosts" -o BatchMode=yes "$root/install.sh" admin@127.0.0.1:/tmp/tui-desk/
+    binary=""
     if [ -f "$root/dist/desk-linux-arm64" ]; then
-      scp -q -P "$port" -o HostKeyAlias=tui-desk-vm -o BatchMode=yes "$root/dist/desk-linux-arm64" admin@127.0.0.1:/tmp/tui-desk/dist/
+      scp -q -P "$port" -o UserKnownHostsFile="$vm/known_hosts" -o BatchMode=yes "$root/dist/desk-linux-arm64" admin@127.0.0.1:/tmp/tui-desk/
+      binary="DESK_BINARY=/tmp/tui-desk/desk-linux-arm64"
     fi
-    $ssh_admin 'doas env DESK_AUTHORIZED_KEYS=/home/admin/.ssh/authorized_keys sh /tmp/tui-desk/install/install-alpine.sh'
+    $ssh_admin "env $binary ${TUI_DESK_INSTALL_ENV:-} sh /tmp/tui-desk/install.sh"
     echo "ready: ssh -p $port desk@localhost"
+    echo "(if ssh says the host key changed, this is a new VM: ssh-keygen -R '[localhost]:$port')"
     ;;
   start)   start; wait_ssh ;;
   stop)

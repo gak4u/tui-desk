@@ -1,7 +1,8 @@
 # tui-desk
 
 A desktop for your terminal. Floating windows, a taskbar with a Start menu, themes and
-wallpapers, in any modern terminal: reach it over SSH or run it locally, on Linux and macOS.
+wallpapers, in any modern terminal (it works best in [Ghostty](https://ghostty.org)): reach it
+over SSH or run it locally, on Linux and macOS.
 Your apps keep running when you disconnect; log in again and they are where you left them.
 
 ![tui-desk: Files, System Monitor and a terminal on the Aurora wallpaper](docs/screenshots/desktop.png)
@@ -34,28 +35,37 @@ apps, each in its own window.
 - **Scrollback**: the mouse wheel and Shift+Page Up scroll a terminal window's history.
 - **Persistent**: the desktop and its apps outlive the SSH connection.
 
-## Quick start
+## Install
 
-**macOS** (Apple Silicon or Intel), run it in your terminal:
-
-```
-xcode-select --install          # once: the compiler desk's system readers need
-brew install go
-git clone https://github.com/gak4u/tui-desk && cd tui-desk
-sh install/install-mac.sh --apps   # builds desk into ~/.local/bin and installs the Start menu apps
-desk
-```
-
-**Debian and Ubuntu**, as a desktop you reach over SSH:
+One command, on macOS, Debian, Ubuntu and Alpine:
 
 ```
-git clone https://github.com/gak4u/tui-desk && cd tui-desk
-sudo sh install/install-debian.sh   # then, from your computer: ssh desk@this-machine
+curl -fsSL https://github.com/gak4u/tui-desk/releases/latest/download/install.sh | sh
 ```
 
-**Alpine Linux**: `doas sh install/install-alpine.sh`, the same way.
+It installs desk and the apps its Start menu opens, using Homebrew, apt or apk. On Linux it
+also sets up a `desk` account whose SSH login opens the desktop, and asks for your password
+(sudo or doas) for those steps. Then run `desk` in your terminal, or `ssh desk@that-machine`
+from another one.
 
-**Try it in a VM on a Mac** (Apple Silicon; needs `brew install qemu`):
+desk works best in **[Ghostty](https://ghostty.org)**: it has truecolor, full mouse reporting
+and the Nerd Font icons built in, so everything works as it is. See
+[Terminals](#terminals) for others.
+
+| Option | |
+|---|---|
+| `--no-apps` | desk only; skip the Start menu apps |
+| `--no-login` | Linux: skip the `desk` SSH account |
+| `--uninstall` | remove desk again (your settings and the desk account are kept) |
+
+Pass options after `sh -s --`, for example `curl -fsSL …/install.sh | sh -s -- --no-apps`.
+`DESK_VERSION=v0.7.0` installs a particular release; `DESK_AUTHORIZED_KEYS=file` names the
+SSH keys for the desk login (by default, those of the account that ran the installer).
+
+The installer is [`install.sh`](install.sh) in this repository: it checks every download
+against the release's `SHA256SUMS`, and the apps' own downloads against pinned checksums.
+
+**Try it in a VM on a Mac** (Apple Silicon; needs `brew install qemu`), from a clone:
 
 ```
 vm/run-mac.sh create            # an Alpine VM with desk installed, a few minutes
@@ -65,11 +75,6 @@ ssh -p 2222 desk@localhost
 **Just the binary**: download it from [Releases](https://github.com/gak4u/tui-desk/releases),
 or `go install github.com/gak4u/tui-desk/cmd/desk@latest`, and run `desk`.
 
-The Linux installers create a `desk` account whose SSH login opens the desktop, using the SSH
-keys in root's `authorized_keys` (or the file in `DESK_AUTHORIZED_KEYS`). They use a binary
-you built (`./build.sh`) if there is one, else the latest release, checked against its
-SHA256SUMS. Each takes `--uninstall`.
-
 ```
 desk                   attach this terminal to your desktop (starts it if needed)
 desk server            run the desktop server in the foreground
@@ -77,17 +82,28 @@ desk settings [PAGE]   the Settings app: network, time, appearance
 desk version           print the version
 ```
 
-## Requirements
+## Terminals
 
-A terminal with mouse reporting and truecolor: Ghostty, kitty, WezTerm, iTerm2, Windows
-Terminal and most others. The default icons are [Nerd Font](https://www.nerdfonts.com)
-symbols, built into Ghostty, kitty and WezTerm; with another terminal, use a Nerd Font or
-choose Plain icons in Personalize. Building needs Go 1.26.4 or newer.
+desk needs a terminal with mouse reporting and truecolor, and shows
+[Nerd Font](https://www.nerdfonts.com) icons by default.
+
+- **[Ghostty](https://ghostty.org)** (recommended) has all three built in. On a Mac, add
+  `macos-option-as-alt = true` to its config for Alt+Tab and Alt+F4.
+- **kitty** and **WezTerm** also have the icons built in.
+- **iTerm2**: keeps the right button for its own menu, so right-click in desk with Ctrl+click
+  after turning on Settings ▸ Pointer ▸ "Ctrl-click reported to apps, does not open menu", or
+  use the Menu key or Shift+F10. Use a Nerd Font, or Plain icons in Personalize. For Alt+Tab
+  and Alt+F4, set Profiles ▸ Keys ▸ Left Option key to Esc+.
+- **Others** (Windows Terminal, Alacritty, GNOME Terminal…): use a Nerd Font, or choose Plain
+  icons in Personalize.
+
+Over SSH the terminal is the one on your own computer; the machine running desk needs none of
+this.
 
 ### Start menu apps
 
 desk runs ordinary terminal apps. The Start menu hides those that are not installed, and Start
-search finds everything else on your PATH. The installers install these:
+search finds everything else on your PATH. The installer installs these:
 
 | Start menu     | Program                 | macOS (Homebrew) | Alpine Linux (apk) | Debian, Ubuntu (apt) |
 |----------------|-------------------------|------------------|--------------------|----------------------|
@@ -102,38 +118,38 @@ The Mac's list also has Vim and htop entries, shown when those are installed.
 
 ### macOS
 
-`install/install-mac.sh` builds desk into `~/.local/bin/desk` and writes the Start menu to
-`~/.config/desk/apps`; with `--apps` it installs the missing Start menu apps with Homebrew.
+The installer puts desk in `~/.local/bin/desk` and the Start menu in `~/.config/desk/apps`, and
+installs the missing Start menu apps with Homebrew (if Homebrew is there).
 
 - CPU, memory, load and uptime come from the Mach host and sysctl; the network from
   `networksetup`, `ifconfig` and `route`. Wi-Fi signal strength is not shown.
 - Network and Date & time settings open macOS System Settings; desk's own Settings has only
   Appearance.
-- Alt+Tab and Alt+F4 need the terminal to send Option as Alt (Ghostty:
-  `macos-option-as-alt = true`). Ctrl+Space needs macOS's "Select the previous input source"
-  shortcut to be off (it is unless you use several keyboard layouts).
+- Alt+Tab and Alt+F4 need the terminal to send Option as Alt (see [Terminals](#terminals)).
+  Ctrl+Space needs macOS's "Select the previous input source" shortcut to be off (it is
+  unless you use several keyboard layouts).
 
 ### Alpine Linux
 
-`install/install-alpine.sh` (tried on Alpine 3.24):
+What the installer sets up (tried on Alpine 3.24):
 
 - System packages: `openssh-server doas ifupdown-ng dhcpcd chrony tzdata`. Settings changes the
   network through ifupdown-ng and dhcpcd, and the clock through chrony and tzdata.
 - The Start menu apps above.
 - desk, desk-admin with a doas rule, and the `desk` account with
   `/etc/ssh/sshd_config.d/50-desk.conf`, whose `Match User desk` makes its login open the
-  desktop. The script checks the result with `sshd -t` and puts the old file back if sshd
+  desktop. The installer checks the result with `sshd -t` and puts the old file back if sshd
   rejects it; other accounts are not affected.
 
 ### Debian and Ubuntu
 
-`install/install-debian.sh` (tried on Ubuntu 24.04):
+What the installer sets up (tried on Ubuntu 24.04):
 
 - System packages: `openssh-server sudo tzdata`, and `ca-certificates curl unzip` to fetch
   yazi. NetworkManager and systemd come with the system.
 - The Start menu apps above. yazi comes from apt where the release packages it, else from its
   v26.9.1 release, checked against pinned SHA-256 digests. Debian calls fd `fdfind`, so the
-  script links `fd` to it for yazi.
+  installer links `fd` to it for yazi.
 - desk, desk-admin with a sudo rule (`/etc/sudoers.d/desk`) that lets the desk account run it,
   and nothing else, as root, and the `desk` account and SSH setting as on Alpine.
 
@@ -144,14 +160,14 @@ such as Alpine.
 
 ### Other Linux
 
-The Linux binary is static and should run on any distribution; install the apps above with
-its package manager. Settings manages the clock under systemd, or OpenRC with chrony, and the
+The installer puts desk, desk-admin and the desk login on any distribution; install the apps
+above with its package manager. Settings manages the clock under systemd, or OpenRC with chrony, and the
 network through ifupdown or NetworkManager; anything else is shown but not changed.
 
 ### Updating
 
-After installing a new version, restart the desktop to run it: Start ▸ Shut down desktop, then
-`desk`. A desktop with nothing open restarts by itself when a newer desk connects; one with
+Run the install command again to update. Then restart the desktop to run the new version:
+Start ▸ Shut down desktop, then `desk`. A desktop with nothing open restarts by itself when a newer desk connects; one with
 apps open keeps them and shows a reminder.
 
 ## Using it
@@ -173,7 +189,9 @@ apps open keeps them and shows a reminder.
   screen; an app that opens at a set size, such as Settings, keeps that size while it fits.
 - **Right-click**: on the desktop for apps, Show desktop, Cascade, Personalize, Settings and
   Log out; on a title bar or taskbar button for that window's menu. Inside a window, the click
-  goes to the app if it uses the mouse, and opens the window menu if not.
+  goes to the app if it uses the mouse, and opens the window menu if not. Ctrl+click works as
+  a right-click too, and the Menu key or Shift+F10 opens the menu for what is under the
+  pointer (or for the selected Start menu result), for terminals that keep the right button.
 - **Taskbar**: one button per window. Click to bring it to the front; click the front window's
   button to minimize it; click a minimized one to restore it.
 - **Status area** (bottom right): CPU use with the last few seconds as a small graph, the
@@ -186,7 +204,8 @@ apps open keeps them and shows a reminder.
   output does not move the view, and typing returns to the bottom. Full-screen apps (less,
   vim, btop) and apps that use the mouse get the wheel themselves.
 - **Keys**: everything goes to the front window, except Ctrl+Space (Start), Alt+Tab (next
-  window), Alt+F4 (close window) and Shift+Page Up / Page Down (scroll back).
+  window), Alt+F4 (close window), Shift+Page Up / Page Down (scroll back) and the Menu key or
+  Shift+F10 (right-click menu).
 
 ### Configuration
 

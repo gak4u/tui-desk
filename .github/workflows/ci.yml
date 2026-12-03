@@ -16,4 +16,6 @@ jobs:
       - run: go vet ./...
       - run: go test ./...
       - run: go build ./cmd/desk
-      - run: sh -n install/install-mac.sh && sh -n install/install-debian.sh && sh -n install/install-alpine.sh && sh -n vm/run-mac.sh
+      - run: sh -n install.sh && sh -n build.sh && sh -n vm/run-mac.sh
+      - if: runner.os == 'Linux'
+        run: shellcheck -s sh install.sh build.sh vm/run-mac.sh

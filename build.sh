@@ -1,6 +1,7 @@
 #!/bin/sh
-# Builds desk into dist/, with SHA256SUMS: static Linux binaries (amd64, arm64) on any machine,
-# and macOS binaries (arm64, amd64) when run on a Mac (they use cgo, so they are built there).
+# Builds a release into dist/: static Linux binaries (amd64, arm64) on any machine, macOS
+# binaries (arm64, amd64) when run on a Mac (they use cgo, so they are built there), install.sh,
+# and SHA256SUMS. Upload everything in dist/ to the GitHub release.
 set -eu
 cd "$(dirname "$0")"
 go vet ./...
@@ -13,7 +14,9 @@ done
 if [ "$(uname -s)" = Darwin ]; then
   for arch in arm64 amd64; do
     CGO_ENABLED=1 GOOS=darwin GOARCH=$arch go build -trimpath -ldflags="-s -w" -o "dist/desk-darwin-$arch" ./cmd/desk
+    codesign -f -s - "dist/desk-darwin-$arch" 2>/dev/null # ad hoc, as the arm64 linker already does
   done
 fi
-(cd dist && shasum -a 256 desk-* > SHA256SUMS)
+cp install.sh dist/
+(cd dist && shasum -a 256 desk-* install.sh > SHA256SUMS)
 ls -l dist

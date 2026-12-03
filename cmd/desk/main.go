@@ -24,7 +24,7 @@ import (
 	"github.com/gak4u/tui-desk/internal/settings"
 )
 
-const version = "0.6.2"
+const version = "0.7.0"
 
 func main() {
 	if filepath.Base(os.Args[0]) == "desk-admin" {

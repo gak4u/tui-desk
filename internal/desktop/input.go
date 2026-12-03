@@ -12,9 +12,10 @@ import (
 // Input handles bytes typed into the client terminal. Mouse events drive the
 // window system; keys go to the focused app unless they are desktop hotkeys:
 //
-//	Ctrl+Space  open or close the Start menu
-//	Alt+Tab     bring the next window to the front
-//	Alt+F4      close the focused window
+//	Ctrl+Space          open or close the Start menu
+//	Alt+Tab             bring the next window to the front
+//	Alt+F4              close the focused window
+//	Menu, Shift+F10     the right-click menu for what is under the pointer
 func (d *Desktop) Input(p []byte) {
 	buf := append(d.pending, p...)
 	d.pending = nil
@@ -75,6 +76,9 @@ func (d *Desktop) key(k uv.Key, raw []byte) {
 	switch {
 	case k.Code == uv.KeySpace && k.Mod == uv.ModCtrl, len(raw) == 1 && raw[0] == 0:
 		d.openPopup(d.startMenu())
+		return
+	case k.Code == uv.KeyMenu || (k.Code == uv.KeyF10 && k.Mod == uv.ModShift):
+		d.menuKey()
 		return
 	case d.pop != nil:
 		d.popupKey(k)
@@ -159,6 +163,20 @@ func (d *Desktop) hit(x, y int) (*Window, part) {
 
 func (d *Desktop) mousePress(m uv.Mouse) {
 	x, y := m.X, m.Y
+
+	// Ctrl+click is a right-click, as on a Mac: for terminals that keep the
+	// right button for their own menu (iTerm2 can be set to pass Ctrl+click
+	// on). An app that uses the mouse still gets its Ctrl+click.
+	if m.Button == uv.MouseLeft && m.Mod.Contains(uv.ModCtrl) {
+		w, p := d.hit(x, y)
+		appMouse := false
+		if w != nil && p == partContent && d.pop == nil {
+			appMouse, _, _ = w.modes()
+		}
+		if !appMouse {
+			m.Button = uv.MouseRight
+		}
+	}
 
 	// An open popup takes the click: choose an item, or close when clicked outside.
 	if p := d.pop; p != nil {
@@ -414,6 +432,41 @@ func (d *Desktop) taskbarClick(x int, button uv.MouseButton) {
 		}
 		return
 	}
+}
+
+// menuKey opens, from the keyboard, the menu a right-click would: for what is
+// under the pointer (a window, a shortcut, a taskbar button, the desktop), or
+// for the selected Start menu result. Terminals that do not pass the right
+// button on still get every menu this way.
+func (d *Desktop) menuKey() {
+	if p := d.pop; p != nil {
+		if p.selectable(p.sel) && p.entries[p.sel].app != nil {
+			d.openPopup(d.appMenu(*p.entries[p.sel].app, p.r.X+2, p.r.Y+2+p.sel))
+		}
+		return
+	}
+	x, y := d.hoverX, d.hoverY
+	if x < 0 || y < 0 || x >= d.w || y >= d.h {
+		x, y = d.w/2, d.h/2
+		if w := d.Focused(); w != nil {
+			x, y = w.X+2, w.Y
+		}
+	}
+	if y == d.h-1 {
+		d.taskbarClick(x, uv.MouseRight)
+		return
+	}
+	if w, _ := d.hit(x, y); w != nil {
+		d.raise(w)
+		d.openPopup(d.windowMenu(w, x, y+1))
+		return
+	}
+	if i := d.shortcutAt(x, y); i >= 0 {
+		d.selTile = i
+		d.openPopup(d.appMenu(d.desk[i], x, y))
+		return
+	}
+	d.openPopup(d.desktopMenu(x, y))
 }
 
 func (d *Desktop) doubleClick(x, y int) bool {
