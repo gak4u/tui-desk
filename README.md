@@ -78,6 +78,10 @@ SSH keys for the desk login (by default, those of the account that ran the insta
 The installer is [`install.sh`](install.sh) in this repository: it checks every download
 against the release's `SHA256SUMS`, and the apps' own downloads against pinned checksums.
 
+**With Homebrew** (macOS and Linux): `brew install gak4u/tap/tui-desk`. That installs desk
+only; add the apps with `brew install yazi micro btop mc chawan`. (Homebrew's own `desk` is a
+different program, hence the name.)
+
 **Try it in a VM on a Mac** (Apple Silicon; needs `brew install qemu`), from a clone:
 
 ```
