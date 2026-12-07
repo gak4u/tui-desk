@@ -35,6 +35,17 @@ apps, each in its own window.
 - **Scrollback**: the mouse wheel and Shift+Page Up scroll a terminal window's history.
 - **Persistent**: the desktop and its apps outlive the SSH connection.
 
+## Compared with tmux and zellij
+
+tmux and zellij are terminal multiplexers: you drive them from the keyboard, arrange panes and
+tabs, and script them, and several terminals can attach to one session. desk is a desktop:
+windows you move and resize with the mouse, a taskbar and a Start menu, desktop shortcuts,
+themes that recolour the apps too, and Settings for the network and the clock. It suits people
+who would rather click than learn a prefix key, and machines whose only screen is a terminal,
+such as a server or a VM you reach over SSH. All three keep your apps running when you
+disconnect. For keyboard-driven work, scripting, or sharing a session, tmux and zellij are the
+better fit; desk shows its desktop in one terminal at a time.
+
 ## Install
 
 One command, on macOS, Debian, Ubuntu and Alpine:
