@@ -138,16 +138,14 @@ desk needs a terminal with mouse reporting and truecolor, and shows
   use the Menu key or Shift+F10. Use a Nerd Font, or Plain icons in Personalize. For Alt+Tab
   and Alt+F4, set Profiles ▸ Keys ▸ Left Option key to Esc+.
 - **Windows Terminal**: truecolor and mouse reporting work. The right button goes to desk, and
-  Shift+right-click opens Windows Terminal's own menu. In a window whose app uses the mouse
-  itself (btop, yazi, mc), desk passes Ctrl+click on to the app, so no menu opens there
-  either. Set the font in Settings ▸ Profile defaults ▸ Appearance ▸ Font face for a Nerd
-  Font, or choose Plain icons in Personalize. Alt+Tab is Windows', and Alt+F4 closes Windows
-  Terminal by default, so neither reaches desk.
+  Shift+right-click opens Windows Terminal's own menu. Set the font in Settings ▸ Profile
+  defaults ▸ Appearance ▸ Font face for a Nerd Font, or choose Plain icons in Personalize.
+  Alt+Tab is Windows', and Alt+F4 closes Windows Terminal by default, so neither reaches desk.
 - **Alacritty**: truecolor and mouse reporting work, and the right button reaches desk. Set
   `font.normal.family` to a Nerd Font in `alacritty.toml`, or choose Plain icons in
   Personalize. On a Mac, put `option_as_alt = "Both"` under `[window]` in `alacritty.toml`
-  for Alt+Tab and Alt+F4; on Windows and Linux they still belong to the system or desktop,
-  as below, and do not reach desk.
+  for Alt+Tab and Alt+F4. On Windows and Linux the system or desktop may take them first
+  (see GNOME Terminal and Konsole below).
 - **GNOME Terminal**: truecolor and mouse reporting work. The right button goes to desk, and
   Shift+right-click opens GNOME Terminal's own menu. Pick a Nerd Font under Preferences ▸
   Profiles ▸ Text ▸ Custom font, or choose Plain icons in Personalize. GNOME owns Alt+Tab
