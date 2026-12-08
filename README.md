@@ -137,8 +137,39 @@ desk needs a terminal with mouse reporting and truecolor, and shows
   after turning on Settings ▸ Pointer ▸ "Ctrl-click reported to apps, does not open menu", or
   use the Menu key or Shift+F10. Use a Nerd Font, or Plain icons in Personalize. For Alt+Tab
   and Alt+F4, set Profiles ▸ Keys ▸ Left Option key to Esc+.
-- **Others** (Windows Terminal, Alacritty, GNOME Terminal…): use a Nerd Font, or choose Plain
-  icons in Personalize.
+- **Windows Terminal**: truecolor and mouse reporting work. The right button goes to desk, and
+  Shift+right-click opens Windows Terminal's own menu. In a window whose app uses the mouse
+  itself (btop, yazi, mc), desk passes Ctrl+click on to the app, so no menu opens there
+  either. Set the font in Settings ▸ Profile defaults ▸ Appearance ▸ Font face for a Nerd
+  Font, or choose Plain icons in Personalize. Alt+Tab is Windows', and Alt+F4 closes Windows
+  Terminal by default, so neither reaches desk.
+- **Alacritty**: truecolor and mouse reporting work, and the right button reaches desk. Set
+  `font.normal.family` to a Nerd Font in `alacritty.toml`, or choose Plain icons in
+  Personalize. On a Mac, put `option_as_alt = "Both"` under `[window]` in `alacritty.toml`
+  for Alt+Tab and Alt+F4; on Windows and Linux they still belong to the system or desktop,
+  as below, and do not reach desk.
+- **GNOME Terminal**: truecolor and mouse reporting work. The right button goes to desk, and
+  Shift+right-click opens GNOME Terminal's own menu. Pick a Nerd Font under Preferences ▸
+  Profiles ▸ Text ▸ Custom font, or choose Plain icons in Personalize. GNOME owns Alt+Tab
+  and Alt+F4; remap them in Settings ▸ Keyboard ▸ View and Customize Shortcuts, under
+  Navigation and Windows, if desk should receive them.
+- **Konsole**: truecolor and mouse reporting work. The right button goes to desk, and
+  Shift+right-click opens Konsole's own menu. Pick a Nerd Font under Settings ▸ Edit Current
+  Profile ▸ Appearance, or choose Plain icons in Personalize. KDE owns Alt+Tab and Alt+F4;
+  remap them in System Settings ▸ Keyboard ▸ Shortcuts, under KWin, if desk should receive
+  them.
+- **foot**: truecolor and mouse reporting work, and the right button reaches desk. Set a Nerd
+  Font on the `font=` line in the main section of `~/.config/foot/foot.ini`, e.g.
+  `font=JetBrainsMono Nerd Font:size=11`, or choose Plain icons in Personalize. Your Wayland
+  compositor may bind Alt+Tab and Alt+F4; sway, for one, binds neither by default.
+- **Terminal.app**: truecolor needs macOS 26 (Tahoe) or later; before that it has 256
+  colours, and since the desk SSH login always sends truecolor, an older Terminal.app shows
+  the colours wrong. Mouse reporting works. Ctrl+click is the Mac's own right-click, so it
+  probably opens Terminal's menu rather than reaching desk; use the Menu key or Shift+F10,
+  as with iTerm2. Pick a Nerd Font under Settings ▸ Profiles ▸ Text ▸ Font, or choose Plain
+  icons in Personalize. Turn on Settings ▸ Profiles ▸ Keyboard ▸ "Use Option as Meta key" so
+  Alt+Tab and Alt+F4 reach desk.
+- **Others**: use a Nerd Font, or choose Plain icons in Personalize.
 
 Over SSH the terminal is the one on your own computer; the machine running desk needs none of
 this.
