@@ -99,6 +99,32 @@ desk settings [PAGE]   the Settings app: network, time, appearance
 desk version           print the version
 ```
 
+### For coding agents
+
+If you are an AI agent installing desk for someone:
+
+1. **Tell them what changes, and get their OK.** On Linux the installer adds system packages,
+   desk and desk-admin, a sudo or doas rule that lets the `desk` account run desk-admin as
+   root (for the network and clock settings), and that account with
+   `/etc/ssh/sshd_config.d/50-desk.conf`, so its SSH login opens the desktop; `--no-login`
+   skips the account and the SSH file. It also installs the Start menu apps; `--no-apps` skips
+   them. On macOS it writes only `~/.local/bin/desk` and `~/.config/desk`, and installs
+   the apps with Homebrew.
+2. **Check for root without a password.** On Linux the installer runs sudo or doas, which may
+   ask for one. Unless you are root, if `sudo -n true` (or `doas -n true`) fails, ask the user
+   to run the command in their own terminal.
+3. **Install:** `curl -fsSL https://github.com/gak4u/tui-desk/releases/latest/download/install.sh | sh`,
+   with options after `sh -s --` (for example `| sh -s -- --no-login`). The desk login accepts
+   the SSH keys of the account that ran it; `DESK_AUTHORIZED_KEYS=file` names others. On a Mac
+   with Homebrew, `brew install gak4u/tap/tui-desk` installs desk alone.
+4. **Check:** `desk version` prints the version. On macOS, add `~/.local/bin` to the PATH if
+   the installer says so.
+5. **Don't start the desktop yourself.** `desk` needs a real terminal (without one it exits
+   with "desk needs a terminal"). Tell the user to run `desk` in theirs, or
+   `ssh desk@that-machine` from another computer, and point them to [Terminals](#terminals).
+6. **To remove it:** the same command with `sh -s -- --uninstall` (settings and the desk
+   account are kept).
+
 ## Terminals
 
 desk needs a terminal with mouse reporting and truecolor, and shows
