@@ -1,0 +1,54 @@
+name: release
+# Pushing a version tag (git tag v0.7.1 && git push origin v0.7.1) builds the release with
+# build.sh on a Mac, attests where each file was built, and puts the files in a draft release
+# to check and publish by hand. Verify a downloaded file with:
+#   gh attestation verify desk-linux-amd64 -R gak4u/tui-desk
+on:
+  push:
+    tags: ['v*.*.*']
+permissions: {}
+jobs:
+  release:
+    runs-on: macos-latest
+    permissions:
+      contents: write     # create the draft release
+      id-token: write     # sign the attestation
+      attestations: write # store it
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Check the tag matches the version in the code
+        run: |
+          v=$(sed -n 's/^const version = "\(.*\)"$/\1/p' cmd/desk/main.go)
+          [ "v$v" = "$GITHUB_REF_NAME" ] || { echo "tag $GITHUB_REF_NAME, but cmd/desk/main.go says $v"; exit 1; }
+      - run: ./build.sh
+      - uses: actions/attest@v4
+        with:
+          subject-path: dist/*
+      - name: Create the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag=$GITHUB_REF_NAME
+          cat > notes.md <<EOF
+          **Files**
+
+          | File | For |
+          |---|---|
+          | \`install.sh\` | the installer |
+          | \`desk-linux-amd64\`, \`desk-linux-arm64\` | Linux on x86-64 or ARM (static) |
+          | \`desk-darwin-arm64\`, \`desk-darwin-amd64\` | macOS on Apple Silicon or Intel |
+          | \`SHA256SUMS\` | checksums of all of the above |
+
+          These files were built from this tag by GitHub Actions ([the run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)). To check that a file is one of them:
+
+          \`\`\`
+          gh attestation verify desk-linux-amd64 -R $GITHUB_REPOSITORY
+          \`\`\`
+          EOF
+          gh release create "$tag" dist/* --draft --verify-tag --title "tui-desk ${tag#v}" --notes-file notes.md

@@ -1,7 +1,8 @@
 #!/bin/sh
 # Builds a release into dist/: static Linux binaries (amd64, arm64) on any machine, macOS
 # binaries (arm64, amd64) when run on a Mac (they use cgo, so they are built there), install.sh,
-# and SHA256SUMS. Upload everything in dist/ to the GitHub release.
+# and SHA256SUMS. Releases are built by .github/workflows/release.yml, which runs this on a Mac
+# when a version tag is pushed; run it yourself to try a build.
 set -eu
 cd "$(dirname "$0")"
 go vet ./...
