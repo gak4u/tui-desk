@@ -227,8 +227,9 @@ What the installer sets up (tried on Ubuntu 24.04):
 
 Settings works the systemd way here: Date & time through `timedatectl`, and the Network page
 shows the adapters and opens NetworkManager's own `nmtui` for connections, addresses and
-Wi-Fi. desk's own DHCP/manual form is for systems configured through `/etc/network/interfaces`,
-such as Alpine.
+Wi-Fi: as root through desk-admin in the desk login, and as yourself in other accounts, where
+NetworkManager decides what you may change. desk's own DHCP/manual form is for systems
+configured through `/etc/network/interfaces`, such as Alpine.
 
 ### Other Linux
 

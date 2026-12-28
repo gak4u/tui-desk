@@ -380,9 +380,7 @@ func (m *model) activate(id string) tea.Cmd {
 		return m.apply()
 	case id == "nmtui":
 		m.status = ""
-		return tea.ExecProcess(privileged("nmtui"), func(err error) tea.Msg {
-			return adminMsg{op: "nmtui", err: err}
-		})
+		return nmtui(privileged("nmtui"), "nmtui")
 	case id == "zone":
 		m.picker = newZonePicker()
 	case id == "ntp":
@@ -475,8 +473,15 @@ func (m *model) adminDone(r adminMsg) tea.Cmd {
 			msg = r.err.Error()
 		}
 		msg = strings.TrimPrefix(msg, "desk-admin: ")
-		if strings.Contains(msg, "doas") || strings.Contains(msg, "permitted") || strings.Contains(msg, "not found") ||
-			strings.Contains(msg, "password is required") || strings.Contains(msg, "not allowed") {
+		if r.op != "nmtui-user" && (strings.Contains(msg, "doas") || strings.Contains(msg, "permitted") || strings.Contains(msg, "not found") ||
+			strings.Contains(msg, "password is required") || strings.Contains(msg, "not allowed")) {
+			if r.op == "nmtui" {
+				// The installer's doas or sudo rule is for the desk login only, and desk
+				// may run in any account. Open nmtui as the user instead, as a terminal
+				// would: NetworkManager then decides what they may change, which on the
+				// computer's own screen is usually everything.
+				return nmtui(exec.Command("nmtui"), "nmtui-user")
+			}
 			msg = "This account may not change system settings (no doas or sudo rule for desk-admin)."
 		}
 		m.say(msg, true)
@@ -486,7 +491,7 @@ func (m *model) adminDone(r adminMsg) tea.Cmd {
 		return nil
 	}
 	switch r.op {
-	case "nmtui":
+	case "nmtui", "nmtui-user":
 		m.reloadNet()
 	case "net-apply":
 		m.reloadNet()
@@ -539,6 +544,16 @@ func admin(op string, args ...string) tea.Cmd {
 		out, err := privileged(args...).CombinedOutput()
 		return adminMsg{op: op, err: err, out: string(out)}
 	}
+}
+
+// nmtui hands this window to NetworkManager's nmtui until it quits. What it or
+// doas or sudo says on stderr goes to adminDone, in place of "exit status 1".
+func nmtui(cmd *exec.Cmd, op string) tea.Cmd {
+	var stderr strings.Builder
+	cmd.Stderr = &stderr
+	return tea.ExecProcess(cmd, func(err error) tea.Msg {
+		return adminMsg{op: op, err: err, out: stderr.String()}
+	})
 }
 
 // privileged runs desk-admin as root: through doas where it is installed
